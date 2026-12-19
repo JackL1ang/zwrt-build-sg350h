@@ -83,7 +83,7 @@ jobs:
         working-directory: zwrt
         run: |
           # 【已启用】Tailscale 管理界面：ZWRT 自带 luci feed 不含此包，从上游单独引入
-          echo "src-git tailscale-ui https://github.com/Tokisaki-Galaxy/luci-app-tailscale-community.git^f808529b991d3c33c5239d5b468104f22a81d569" >> feeds.conf.default
+          echo "src-git tailscale_ui https://github.com/Tokisaki-Galaxy/luci-app-tailscale-community.git^f808529b991d3c33c5239d5b468104f22a81d569" >> feeds.conf.default
           # 【已启用】MaoFan 主题四件套：maofan-data / maofan-stun / luci-app-maofan / luci-theme-maofan
           echo "src-git maofan https://github.com/huladabang/luci-theme-maofan.git^fbabd51c0ca6ea7e7c735fe9aee7444c1ab93b11" >> feeds.conf.default
           cat feeds.conf.default
