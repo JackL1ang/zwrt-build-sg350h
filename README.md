@@ -21,7 +21,7 @@
 
 ## 已开启的插件 / 主题
 
-- ZWRT 内置：`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-app-zte-iptv`、`luci-app-zte-audit`、`luci-app-prism`、`luci-app-lumen`、`luci-app-fwupdate`
+- ZWRT 内置：`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-app-zte-iptv`、`luci-app-zte-audit`、`luci-app-lumen`、`luci-app-fwupdate`
 - 第三方：`tailscale` + `luci-app-tailscale-community`（上游 feed）
 - MaoFan 主题：`maofan-data`、`maofan-stun`、`luci-app-maofan`、`luci-theme-maofan`，以及推荐的 `nlbwmon`
 - 开启 `ccache` 与 `initramfs.itb`（SG350H 首次 TTL 刷机需要）
