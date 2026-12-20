@@ -74,10 +74,11 @@ jobs:
           path: |
             zwrt/.ccache
             zwrt/dl
-          key: zwrt-sg350h-ccache-${{ hashFiles('configs/**') }}-${{ github.run_id }}
+          # v2: 旧缓存的 dl/go-mod-cache 被 find -size 误删了小文件，换前缀使其失效
+          key: zwrt-sg350h-ccache-v2-${{ hashFiles('configs/**') }}-${{ github.run_id }}
           restore-keys: |
-            zwrt-sg350h-ccache-${{ hashFiles('configs/**') }}-
-            zwrt-sg350h-ccache-
+            zwrt-sg350h-ccache-v2-${{ hashFiles('configs/**') }}-
+            zwrt-sg350h-ccache-v2-
 
       - name: Add custom feeds / plugins
         working-directory: zwrt
@@ -114,7 +115,9 @@ jobs:
         working-directory: zwrt
         run: |
           make download -j$(nproc)
-          find dl -size -1024c -exec rm -f {} \;
+          # 只清理 dl 根目录的残缺下载文件；绝不能递归删除 dl/go-mod-cache 里的小文件，
+          # 否则 tailscale 等 Go 包会因 internal/ 子包缺失而编译失败
+          find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} \;
 
       - name: Build firmware
         working-directory: zwrt
