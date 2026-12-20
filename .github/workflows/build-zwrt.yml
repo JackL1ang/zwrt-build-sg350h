@@ -80,6 +80,18 @@ jobs:
             zwrt-sg350h-ccache-v2-${{ hashFiles('configs/**') }}-
             zwrt-sg350h-ccache-v2-
 
+      # ZWRT 回归修复：DCMG150 的 PR 把 ZTE_ONU_HEADER_LAYOUT 设为全局变量，
+      # 构建时泄漏到所有 zte-onu 机型，导致 SG350H 的内核镜像头部也按 DCMG150
+      # 布局生成（0x10C 标志被清零），sysupgrade 校验报
+      # "invalid ZTE ONU kernel-slot header flags (1/0)"。本仓库只编译 SG350H，
+      # 注释掉该全局赋值即可恢复 generic 布局。
+      - name: Patch ZWRT header-layout regression
+        working-directory: zwrt
+        run: |
+          sed -i 's/^  ZTE_ONU_HEADER_LAYOUT := dcmg150$/  # patched: global leak breaks star_sg350h/' \
+            target/linux/zte/image/boards/community/cmdc_dcmg150.mk
+          grep -n "ZTE_ONU_HEADER_LAYOUT" target/linux/zte/image/boards/community/cmdc_dcmg150.mk || true
+
       - name: Add custom feeds / plugins
         working-directory: zwrt
         run: |
