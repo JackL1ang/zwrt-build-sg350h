@@ -120,6 +120,9 @@ jobs:
           fi
           cd zwrt
           make defconfig
+          # 校验默认 LAN IP 配置未被 defconfig 清除
+          grep -F 'CONFIG_TARGET_PREINIT_IP="192.168.0.1"' .config
+          grep -F 'CONFIG_TARGET_DEFAULT_LAN_IP_FROM_PREINIT=y' .config
 
       - name: Download sources
         working-directory: zwrt

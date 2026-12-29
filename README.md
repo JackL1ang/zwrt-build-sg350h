@@ -18,6 +18,13 @@
 | Target | `zte / zx279133` |
 | 源码分支 | `fxfall/ZWRT@next` |
 | 内核 | Linux 7.3.8（ImmortalWrt 25.12 / apk） |
+| 默认 LAN IP | `192.168.0.1/24`（DHCP 网段 `192.168.0.0/24`） |
+
+## 默认管理地址
+
+首次启动 / 恢复出厂设置后，路由器管理地址为 `http://192.168.0.1`（`root`，空密码）。
+由 `configs/my.config` 中的 `CONFIG_TARGET_DEFAULT_LAN_IP_FROM_PREINIT=y` 与 `CONFIG_TARGET_PREINIT_IP="192.168.0.1"` 实现，failsafe 地址也同步改为 `192.168.0.1`。
+TTL/TFTP 刷机阶段 U-Boot 仍使用 `192.168.1.1` / `192.168.1.100`，与系统默认 LAN IP 无关。
 
 ## 已开启的插件 / 主题
 
