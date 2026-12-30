@@ -16,7 +16,7 @@
 | 机型 | STAR SG350H（兼容 SG351 / SG350 v1.1） |
 | 设备 ID | `star_sg350h` |
 | Target | `zte / zx279133` |
-| 源码分支 | `fxfall/ZWRT@next` |
+| 源码分支 | `fxfall/ZWRT@master`（原 `nnp` / `next` 已合并重命名） |
 | 内核 | Linux 7.3.8（ImmortalWrt 25.12 / apk） |
 | 默认 LAN IP | `192.168.0.1/24`（DHCP 网段 `192.168.0.0/24`） |
 
