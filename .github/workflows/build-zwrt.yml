@@ -57,11 +57,11 @@ jobs:
             qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo time \
             uglifyjs upx-ucl unzip wget xmlto xsltproc xxd zlib1g-dev zstd
 
-      - name: Clone ZWRTNEXT (next)
+      - name: Clone ratulation11233/ZWRT (next)
         id: zwrt
         run: |
           # 上游 fxfall/ZWRT 已退役 next 分支；此 fork 保留 next 分支快照（8c7d5d7）
-          git clone --depth=1 -b next https://github.com/JackL1ang/ZWRTNEXT.git zwrt
+          git clone --depth=1 -b next https://github.com/ratulation11233/ZWRT.git zwrt
           SHA=$(git -C zwrt rev-parse --short HEAD)
           DATE=$(TZ='Asia/Shanghai' date +'%Y%m%d')
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
@@ -75,7 +75,7 @@ jobs:
           path: |
             zwrt/.ccache
             zwrt/dl
-          # v3: 源码切换为 ZWRTNEXT@next，与 master 缓存隔离
+          # v3: 源码为 ratulation11233/ZWRT@next（与 ZWRTNEXT@next 同为 8c7d5d7，缓存可复用）
           key: zwrt-sg350h-ccache-v3-${{ hashFiles('configs/**') }}-${{ github.run_id }}
           restore-keys: |
             zwrt-sg350h-ccache-v3-${{ hashFiles('configs/**') }}-
@@ -84,7 +84,7 @@ jobs:
       # ZWRT 回归兜底：DCMG150 的 PR 曾把 ZTE_ONU_HEADER_LAYOUT 设为全局变量，
       # 构建时泄漏到所有 zte-onu 机型，导致 SG350H sysupgrade 报
       # "invalid ZTE ONU kernel-slot header flags (1/0)"。
-      # 当前 ZWRTNEXT@next 已在 Device/Default 中清空该变量，本步骤作为保险保留，
+      # 当前 ratulation11233/ZWRT@next 已在 Device/Default 中清空该变量，本步骤作为保险保留，
       # 注释掉 DCMG150 的赋值不影响 SG350H 的 generic 布局。
       - name: Patch ZWRT header-layout regression
         working-directory: zwrt
@@ -164,7 +164,7 @@ jobs:
           tag_name: ${{ steps.zwrt.outputs.tag }}
           name: "ZWRT SG350H ${{ steps.zwrt.outputs.tag }}"
           body: |
-            - Source: `JackL1ang/ZWRTNEXT@next` (`${{ steps.zwrt.outputs.sha }}`)
+            - Source: `ratulation11233/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
             - Device: `star_sg350h` (`zte/zx279133`)
             - Config: `${{ inputs.config_file || 'configs/my.config' }}`
             - 首次刷机：先用 `*-initramfs.itb` 通过 TTL/TFTP 引导，再刷 `*-squashfs-sysupgrade.bin`
