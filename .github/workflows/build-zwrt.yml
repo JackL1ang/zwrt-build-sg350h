@@ -57,11 +57,11 @@ jobs:
             qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo time \
             uglifyjs upx-ucl unzip wget xmlto xsltproc xxd zlib1g-dev zstd
 
-      - name: Clone fxfall/ZWRT (master)
+      - name: Clone ZWRTNEXT (next)
         id: zwrt
         run: |
-          # 上游已将 nnp / next 分支合并并重命名为 master
-          git clone --depth=1 -b master https://github.com/fxfall/ZWRT.git zwrt
+          # 上游 fxfall/ZWRT 已退役 next 分支；此 fork 保留 next 分支快照（8c7d5d7）
+          git clone --depth=1 -b next https://github.com/JackL1ang/ZWRTNEXT.git zwrt
           SHA=$(git -C zwrt rev-parse --short HEAD)
           DATE=$(TZ='Asia/Shanghai' date +'%Y%m%d')
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
@@ -75,17 +75,17 @@ jobs:
           path: |
             zwrt/.ccache
             zwrt/dl
-          # v2: 旧缓存的 dl/go-mod-cache 被 find -size 误删了小文件，换前缀使其失效
-          key: zwrt-sg350h-ccache-v2-${{ hashFiles('configs/**') }}-${{ github.run_id }}
+          # v3: 源码切换为 ZWRTNEXT@next，与 master 缓存隔离
+          key: zwrt-sg350h-ccache-v3-${{ hashFiles('configs/**') }}-${{ github.run_id }}
           restore-keys: |
-            zwrt-sg350h-ccache-v2-${{ hashFiles('configs/**') }}-
-            zwrt-sg350h-ccache-v2-
+            zwrt-sg350h-ccache-v3-${{ hashFiles('configs/**') }}-
+            zwrt-sg350h-ccache-v3-
 
-      # ZWRT 回归修复：DCMG150 的 PR 把 ZTE_ONU_HEADER_LAYOUT 设为全局变量，
-      # 构建时泄漏到所有 zte-onu 机型，导致 SG350H 的内核镜像头部也按 DCMG150
-      # 布局生成（0x10C 标志被清零），sysupgrade 校验报
-      # "invalid ZTE ONU kernel-slot header flags (1/0)"。本仓库只编译 SG350H，
-      # 注释掉该全局赋值即可恢复 generic 布局。
+      # ZWRT 回归兜底：DCMG150 的 PR 曾把 ZTE_ONU_HEADER_LAYOUT 设为全局变量，
+      # 构建时泄漏到所有 zte-onu 机型，导致 SG350H sysupgrade 报
+      # "invalid ZTE ONU kernel-slot header flags (1/0)"。
+      # 当前 ZWRTNEXT@next 已在 Device/Default 中清空该变量，本步骤作为保险保留，
+      # 注释掉 DCMG150 的赋值不影响 SG350H 的 generic 布局。
       - name: Patch ZWRT header-layout regression
         working-directory: zwrt
         run: |
@@ -164,7 +164,7 @@ jobs:
           tag_name: ${{ steps.zwrt.outputs.tag }}
           name: "ZWRT SG350H ${{ steps.zwrt.outputs.tag }}"
           body: |
-            - Source: `fxfall/ZWRT@master` (`${{ steps.zwrt.outputs.sha }}`)
+            - Source: `JackL1ang/ZWRTNEXT@next` (`${{ steps.zwrt.outputs.sha }}`)
             - Device: `star_sg350h` (`zte/zx279133`)
             - Config: `${{ inputs.config_file || 'configs/my.config' }}`
             - 首次刷机：先用 `*-initramfs.itb` 通过 TTL/TFTP 引导，再刷 `*-squashfs-sysupgrade.bin`
