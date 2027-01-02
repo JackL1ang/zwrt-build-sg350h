@@ -129,9 +129,6 @@ jobs:
         working-directory: zwrt
         run: |
           make download -j$(nproc)
-          # 只清理 dl 根目录的残缺下载文件；绝不能递归删除 dl/go-mod-cache 里的小文件，
-          # 否则 tailscale 等 Go 包会因 internal/ 子包缺失而编译失败
-          find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} \;
 
       - name: Build firmware
         working-directory: zwrt
